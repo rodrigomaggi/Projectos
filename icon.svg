@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0f19" />
+      <stop offset="100%" stop-color="#161e30" />
+    </linearGradient>
+    
+    <!-- Neon Ball Gradient -->
+    <linearGradient id="ballGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e1ff5c" />
+      <stop offset="50%" stop-color="#ccff00" />
+      <stop offset="100%" stop-color="#99c200" />
+    </linearGradient>
+
+    <!-- Glow Filter -->
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Maskable PWA Background -->
+  <rect width="512" height="512" rx="128" fill="url(#bgGrad)" />
+
+  <!-- Outer Ring (Smartwatch Outline / Padel Racket Rim inspired) -->
+  <circle cx="256" cy="256" r="220" fill="none" stroke="#222f47" stroke-width="8" opacity="0.6" />
+  <circle cx="256" cy="256" r="200" fill="none" stroke="#ccff00" stroke-width="4" stroke-dasharray="12 24" opacity="0.4" />
+
+  <!-- The Padel Ball -->
+  <circle cx="256" cy="256" r="140" fill="url(#ballGrad)" filter="url(#neonGlow)" />
+
+  <!-- Padel Ball Curves (White seam lines) -->
+  <path d="M 160 200 A 140 140 0 0 0 160 312" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.9" />
+  <path d="M 352 200 A 140 140 0 0 1 352 312" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.9" />
+
+  <!-- Padel Racket Pattern Grid (Subtle overlay dots on the ball) -->
+  <g opacity="0.25" fill="#000000">
+    <circle cx="256" cy="216" r="5" />
+    <circle cx="236" cy="236" r="5" />
+    <circle cx="256" cy="236" r="5" />
+    <circle cx="276" cy="236" r="5" />
+    <circle cx="216" cy="256" r="5" />
+    <circle cx="236" cy="256" r="5" />
+    <circle cx="256" cy="256" r="5" />
+    <circle cx="276" cy="256" r="5" />
+    <circle cx="296" cy="256" r="5" />
+    <circle cx="236" cy="276" r="5" />
+    <circle cx="256" cy="276" r="5" />
+    <circle cx="276" cy="276" r="5" />
+    <circle cx="256" cy="296" r="5" />
+  </g>
+
+  <!-- Accent Inner Glow -->
+  <circle cx="256" cy="256" r="140" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.4" />
+</svg>

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Pádel Match Watch</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#ccff00">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- 1. SMARTWATCH VIEW (Circular & Compact)    -->
+  <!-- ========================================== -->
+  <div id="watch-container" class="watch-only hidden">
+    <div class="watch-screen">
+      <!-- Top Half: Team A (Nosotros) -->
+      <button id="btn-team-a" class="watch-tap-zone team-a-zone" aria-label="Punto para Nosotros">
+        <span class="watch-team-name" id="w-name-a">NOSOTROS</span>
+        <span class="watch-score-display" id="w-score-a">0</span>
+        <span class="watch-set-history" id="w-sets-a">Sets: 0</span>
+      </button>
+
+      <!-- Center Pill: Stats / Controls -->
+      <div class="watch-center-pill">
+        <button id="btn-watch-setup" class="watch-action-btn" aria-label="Configurar partido">
+          <!-- Settings SVG Icon -->
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1z"></path>
+          </svg>
+        </button>
+
+        <div class="watch-set-score-pill" id="w-current-sets-summary">
+          0 - 0
+        </div>
+
+        <button id="btn-watch-menu" class="watch-action-btn" aria-label="Opciones del partido">
+          <!-- Menu SVG Icon -->
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Bottom Half: Team B (Ellos) -->
+      <button id="btn-team-b" class="watch-tap-zone team-b-zone" aria-label="Punto para Ellos">
+        <span class="watch-set-history" id="w-sets-b">Sets: 0</span>
+        <span class="watch-score-display" id="w-score-b">0</span>
+        <span class="watch-team-name" id="w-name-b">ELLOS</span>
+      </button>
+
+      <!-- Watch Match Over Modal -->
+      <div id="watch-modal-win" class="watch-overlay hidden">
+        <div class="watch-modal-content">
+          <div class="trophy-icon">🏆</div>
+          <h2 id="watch-win-title">¡Ganador!</h2>
+          <p id="watch-win-subtitle">Nosotros</p>
+          <button id="btn-watch-win-reset" class="watch-modal-btn">Nuevo Partido</button>
+        </div>
+      </div>
+
+      <!-- Watch Quick Menu Modal -->
+      <div id="watch-modal-menu" class="watch-overlay hidden">
+        <div class="watch-modal-content scrollable">
+          <h3>Opciones</h3>
+          <button id="btn-watch-menu-toggle-golden" class="watch-menu-item">
+            <span>Pto. de Oro</span>
+            <span class="status-indicator active" id="w-indicator-golden">SÍ</span>
+          </button>
+          <button id="btn-watch-menu-toggle-audio" class="watch-menu-item">
+            <span>Voz / Audio</span>
+            <span class="status-indicator active" id="w-indicator-audio">SÍ</span>
+          </button>
+          <button id="btn-watch-menu-reset" class="watch-menu-item danger">
+            <span>Reiniciar Partido</span>
+          </button>
+          <button id="btn-watch-menu-close" class="watch-menu-item secondary">
+            <span>Volver</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Watch Player Setup Modal — REEMPLAZAR el div id="watch-modal-setup" completo con esto -->
+      <div id="watch-modal-setup" class="watch-overlay hidden">
+        <div class="watch-modal-content" style="padding: 24px;">
+
+          <!-- PÁGINA 1: Configuración del partido -->
+          <div id="setup-page-1">
+            <h3 style="text-align:center; margin-bottom:20px;">Configuración</h3>
+
+            <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:24px;">
+
+              <!-- Formato de sets -->
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:0.7rem; color:var(--text-secondary); text-transform:uppercase;">Formato</label>
+                <select id="setup-select-sets" class="player-name-input" style="width:100%; text-align:center; cursor:pointer;">
+                  <option value="3">Mejor de 3 Sets</option>
+                  <option value="1">Set Único (rápido)</option>
+                  <option value="5">Mejor de 5 Sets</option>
+                </select>
+              </div>
+
+              <!-- Punto de Oro -->
+              <button id="setup-toggle-golden" class="watch-menu-item">
+                <span>Punto de Oro</span>
+                <span class="status-indicator active" id="setup-indicator-golden">SÍ</span>
+              </button>
+
+              <!-- Audio -->
+              <button id="setup-toggle-audio" class="watch-menu-item">
+                <span>Voz / Audio</span>
+                <span class="status-indicator active" id="setup-indicator-audio">SÍ</span>
+              </button>
+
+              <!-- Vibración -->
+              <button id="setup-toggle-vibrate" class="watch-menu-item">
+                <span>Vibración</span>
+                <span class="status-indicator active" id="setup-indicator-vibrate">SÍ</span>
+              </button>
+
+            </div>
+
+            <button id="btn-setup-page1-next" class="watch-modal-btn" style="width:100%;">
+              Siguiente →
+            </button>
+          </div>
+
+          <!-- PÁGINA 2: Nombres de jugadores -->
+          <div id="setup-page-2" style="display:none;">
+            <h3 style="text-align:center; margin-bottom:20px;">Jugadores</h3>
+
+            <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:24px;">
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:0.7rem; color:var(--neon-blue); text-transform:uppercase;">Jugador 1 (Nosotros)</label>
+                <input type="text" id="setup-player-a1" class="player-name-input" style="width:100%; text-align:center;" value="RODRIGO" placeholder="Nombre">
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:0.7rem; color:var(--neon-blue); text-transform:uppercase;">Jugador 2 (Nosotros)</label>
+                <input type="text" id="setup-player-a2" class="player-name-input" style="width:100%; text-align:center;" value="MIGUEL" placeholder="Nombre">
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:0.7rem; color:var(--neon-padel); text-transform:uppercase;">Jugador 1 (Ellos)</label>
+                <input type="text" id="setup-player-b1" class="player-name-input" style="width:100%; text-align:center;" value="JUAN" placeholder="Nombre">
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <label style="font-size:0.7rem; color:var(--neon-padel); text-transform:uppercase;">Jugador 2 (Ellos)</label>
+                <input type="text" id="setup-player-b2" class="player-name-input" style="width:100%; text-align:center;" value="PEDRO" placeholder="Nombre">
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+              <button id="btn-setup-page2-back" class="watch-modal-btn"
+                style="width:40%; background:rgba(255,255,255,0.08); color:#fff;">
+                ← Volver
+              </button>
+              <button id="btn-watch-setup-start" class="watch-modal-btn" style="flex:1;">
+                ¡A JUGAR!
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Watch First Serve Setup Modal (before Game 1) -->
+      <div id="watch-modal-first-serve" class="watch-overlay hidden">
+        <div class="watch-modal-content" style="padding: 24px;">
+          <h3 style="text-align: center; margin-bottom: 16px;">Configuración del Saque</h3>
+          <p style="text-align: center; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 20px;">¿Quién saca en el Juego 1?</p>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button id="btn-first-serve-a1" class="watch-menu-item" data-server="A1">
+              <span>🎾 <span id="name-a1-display"></span></span>
+            </button>
+            <button id="btn-first-serve-a2" class="watch-menu-item" data-server="A2">
+              <span>🎾 <span id="name-a2-display"></span></span>
+            </button>
+            <button id="btn-first-serve-b1" class="watch-menu-item" data-server="B1">
+              <span>🎾 <span id="name-b1-display"></span></span>
+            </button>
+            <button id="btn-first-serve-b2" class="watch-menu-item" data-server="B2">
+              <span>🎾 <span id="name-b2-display"></span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Watch Second Serve Setup Modal (before Game 2) -->
+      <div id="watch-modal-second-serve" class="watch-overlay hidden">
+        <div class="watch-modal-content" style="padding: 24px;">
+          <h3 style="text-align: center; margin-bottom: 16px;">Configuración del Saque</h3>
+          <p style="text-align: center; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 20px;">¿Quién saca en el Juego 2?</p>
+          <p style="text-align: center; color: var(--neon-padel); font-size: 0.8rem; margin-bottom: 16px;">(Debes elegir del otro equipo)</p>
+          <div id="second-serve-options" style="display: flex; flex-direction: column; gap: 10px;">
+            <!-- Buttons filled dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========================================== -->
+  <!-- 2. PHONE / TABLET VIEW (Dashboard & Stats) -->
+  <!-- ========================================== -->
+  <div id="phone-container" class="phone-layout">
+
+    <!-- Top Decorative Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 512 512" width="28" height="28">
+            <circle cx="256" cy="256" r="240" fill="none" stroke="#ccff00" stroke-width="24" />
+            <circle cx="256" cy="256" r="160" fill="#ccff00" />
+            <path d="M 140 190 A 160 160 0 0 0 140 322" fill="none" stroke="#ffffff" stroke-width="16" />
+            <path d="M 372 190 A 160 160 0 0 1 372 322" fill="none" stroke="#ffffff" stroke-width="16" />
+          </svg>
+        </div>
+        <h1>PÁDEL <span>MATCH WATCH</span></h1>
+      </div>
+      <div class="header-actions">
+        <button id="btn-toggle-view-type" class="btn-secondary" title="Cambiar a vista de reloj para probar">
+          Vista Reloj
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Grid Layout -->
+    <div class="dashboard-grid">
+
+      <!-- Left Column: Active Game Controller -->
+      <section class="card active-game-card">
+        <div class="card-header">
+          <span class="badge live">PARTIDO EN CURSO</span>
+          <div class="rules-summary" id="rules-text">Punto de Oro • Al mejor de 3 Sets</div>
+        </div>
+
+        <div class="scorekeeper-ui">
+          <!-- Team A Column -->
+          <div class="team-panel team-a">
+            <div class="player-inputs-container">
+              <div class="player-input-row" id="p-row-a1">
+                <span class="serve-indicator-dot" id="dot-a1">🎾</span>
+                <input type="text" id="input-player-a1" class="player-name-input" value="RODRIGO" placeholder="Jugador 1">
+              </div>
+              <div class="player-input-row" id="p-row-a2">
+                <span class="serve-indicator-dot" id="dot-a2">🎾</span>
+                <input type="text" id="input-player-a2" class="player-name-input" value="MIGUEL" placeholder="Jugador 2">
+              </div>
+            </div>
+            <div class="score-box" id="box-score-a">
+              <span class="score-number" id="p-score-a">0</span>
+            </div>
+            <button id="btn-phone-score-a" class="btn-score btn-add-a">SUMAR PUNTO</button>
+            <div class="set-history-display" id="p-sets-history-a">
+              <span>0</span>
+            </div>
+          </div>
+
+          <!-- Divider / Versus / Sets Summary -->
+          <div class="vs-divider">
+            <div class="vs-pill">VS</div>
+            <div class="sets-vs-display" id="p-sets-summary">0 - 0</div>
+            <button id="btn-phone-undo" class="btn-undo" title="Deshacer último punto">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7v6h6"></path>
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+              </svg>
+              <span>Deshacer</span>
+            </button>
+          </div>
+
+          <!-- Team B Column -->
+          <div class="team-panel team-b">
+            <div class="player-inputs-container">
+              <div class="player-input-row" id="p-row-b1">
+                <span class="serve-indicator-dot" id="dot-b1">🎾</span>
+                <input type="text" id="input-player-b1" class="player-name-input" value="JUAN" placeholder="Jugador 1">
+              </div>
+              <div class="player-input-row" id="p-row-b2">
+                <span class="serve-indicator-dot" id="dot-b2">🎾</span>
+                <input type="text" id="input-player-b2" class="player-name-input" value="PEDRO" placeholder="Jugador 2">
+              </div>
+            </div>
+            <div class="score-box" id="box-score-b">
+              <span class="score-number" id="p-score-b">0</span>
+            </div>
+            <button id="btn-phone-score-b" class="btn-score btn-add-b">SUMAR PUNTO</button>
+            <div class="set-history-display" id="p-sets-history-b">
+              <span>0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Match Footer Controls -->
+        <div class="game-controls">
+          <button id="btn-phone-reset" class="btn-danger">Reiniciar Partido</button>
+          <button id="btn-phone-finish" class="btn-primary" disabled>Terminar y Guardar</button>
+        </div>
+      </section>
+
+      <!-- Right Column: Settings & History -->
+      <div class="right-column">
+
+        <!-- Serve Config Card -->
+        <section class="card serve-config-card">
+          <h2>Orden de Saque (Servicios)</h2>
+          <div class="settings-form">
+            <div class="control-group">
+              <label for="select-serve-1">¿Quién saca en el Juego 1?</label>
+              <select id="select-serve-1">
+                <option value="A1">RODRIGO (Pareja A)</option>
+                <option value="A2">MIGUEL (Pareja A)</option>
+                <option value="B1">JUAN (Pareja B)</option>
+                <option value="B2">PEDRO (Pareja B)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="select-serve-2">¿Quién saca en el Juego 2?</label>
+              <select id="select-serve-2">
+                <!-- Filled dynamically -->
+              </select>
+            </div>
+            <div class="rotation-preview-box">
+              <span class="preview-label">Orden de Saque (Primeros 4 Juegos):</span>
+              <div class="rotation-steps" id="rotation-steps-display">
+                <span class="rot-step">1º: Rodrigo</span>
+                <span class="rot-sep">➔</span>
+                <span class="rot-step">2º: Juan</span>
+                <span class="rot-sep">➔</span>
+                <span class="rot-step">3º: Miguel</span>
+                <span class="rot-sep">➔</span>
+                <span class="rot-step">4º: Pedro</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Panel -->
+        <section class="card settings-card">
+          <h2>Configuración del Partido</h2>
+          <div class="settings-form">
+            <div class="control-group">
+              <label for="select-sets">Formato de Partido</label>
+              <select id="select-sets">
+                <option value="3">Al mejor de 3 Sets (Gana 2)</option>
+                <option value="1">Set Único (Rápido)</option>
+                <option value="5">Al mejor de 5 Sets (Gana 3)</option>
+              </select>
+            </div>
+
+            <div class="control-group-row">
+              <div class="control-toggle">
+                <label class="switch">
+                  <input type="checkbox" id="check-golden-point" checked>
+                  <span class="slider"></span>
+                </label>
+                <div class="toggle-text">
+                  <span class="toggle-title">Punto de Oro (Golden Point)</span>
+                  <span class="toggle-desc">Sin ventajas en 40-40, el que hace el punto gana el juego.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group-row">
+              <div class="control-toggle">
+                <label class="switch">
+                  <input type="checkbox" id="check-audio" checked>
+                  <span class="slider"></span>
+                </label>
+                <div class="toggle-text">
+                  <span class="toggle-title">Cantar Marcador por Voz</span>
+                  <span class="toggle-desc">Usa el sintetizador del dispositivo para anunciar los puntos.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group-row">
+              <div class="control-toggle">
+                <label class="switch">
+                  <input type="checkbox" id="check-vibrate" checked>
+                  <span class="slider"></span>
+                </label>
+                <div class="toggle-text">
+                  <span class="toggle-title">Vibración Háptica</span>
+                  <span class="toggle-desc">El dispositivo vibra físicamente al registrar puntos.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Stats & Match History Panel -->
+        <section class="card history-card">
+          <h2>Historial de Partidos</h2>
+          <div id="empty-history" class="empty-state">
+            <div class="empty-icon">🎾</div>
+            <p>Aún no has guardado ningún partido.</p>
+            <span class="small-text">Los partidos completados aparecerán aquí con sus estadísticas.</span>
+          </div>
+
+          <div id="history-list" class="history-list hidden">
+            <!-- Dynamically injected matches -->
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast hidden">Punto registrado</div>
+
+  <!-- Main JavaScript Logic -->
+  <script src="./app.js"></script>
+</body>
+</html>

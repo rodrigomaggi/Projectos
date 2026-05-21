@@ -1,0 +1,18 @@
+{
+  "name": "Pádel Match Watch",
+  "short_name": "Pádel Watch",
+  "description": "Lleva la puntuación de tus partidos de pádel en tu reloj inteligente Samsung y teléfono.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#ccff00",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

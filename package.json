@@ -1,0 +1,19 @@
+{
+  "name": "padel-match-watch",
+  "version": "1.0.0",
+  "description": "PWA para llevar la puntuación de pádel optimizada para smartwatch y móviles.",
+  "main": "app.js",
+  "scripts": {
+    "dev": "npx -y http-server -p 8080 -c-1 ./",
+    "build": "mkdir -p dist && cp index.html styles.css app.js manifest.json sw.js icon.svg dist/"
+  },
+  "keywords": [
+    "padel",
+    "scorekeeper",
+    "smartwatch",
+    "pwa",
+    "wearos"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}
